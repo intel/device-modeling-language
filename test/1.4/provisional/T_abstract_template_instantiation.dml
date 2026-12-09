@@ -1,0 +1,34 @@
+/*
+  © 2026 Intel Corporation
+  SPDX-License-Identifier: MPL-2.0
+*/
+dml 1.4;
+
+provisional abstract_template_instantiation;
+
+device test;
+
+// The ERROR annotations are placeholders until abstract(...) is implemented
+
+template x {}
+template y {}
+
+/// ERROR ESYNTAX
+is abstract(x);
+
+bank b {
+    /// ERROR ESYNTAX
+    register r size 4 @ 0 is abstract(x);
+    /// ERROR ESYNTAX
+    register s size 4 @ 4 is (abstract(x), y);
+    /// ERROR ESYNTAX
+    register u size 4 @ 8 is (y, abstract(x)) {
+        /// ERROR ESYNTAX
+        is abstract(y);
+    }
+}
+
+/// ERROR ESYNTAX
+template t is abstract(x) {}
+/// ERROR ESYNTAX
+template t2 is (abstract(x), abstract(y)) {}

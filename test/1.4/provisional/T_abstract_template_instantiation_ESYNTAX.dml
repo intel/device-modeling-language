@@ -1,0 +1,31 @@
+/*
+  © 2026 Intel Corporation
+  SPDX-License-Identifier: MPL-2.0
+*/
+dml 1.4;
+
+device test;
+
+template x {}
+template y {}
+
+/// ERROR ESYNTAX
+is abstract(x);
+
+bank b {
+    /// ERROR ESYNTAX
+    register r size 4 @ 0 is (y, abstract(x));
+}
+
+/// ERROR ESYNTAX
+template t is abstract(x) {}
+
+// no error: abstract is not reserved
+template abstract {}
+is abstract;
+bank c {
+    param abstract = 3;
+    method m() {
+        local int abstract = this.abstract;
+    }
+}

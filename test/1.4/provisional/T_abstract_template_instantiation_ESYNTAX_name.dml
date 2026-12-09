@@ -1,0 +1,23 @@
+/*
+  © 2026 Intel Corporation
+  SPDX-License-Identifier: MPL-2.0
+*/
+dml 1.4;
+
+provisional abstract_template_instantiation;
+
+device test;
+
+template x {}
+template y {}
+
+/// ERROR ESYNTAX
+is foo(x);
+
+bank b {
+    /// ERROR ESYNTAX
+    register r size 4 @ 0 is (y, bar(x));
+}
+
+/// ERROR ESYNTAX
+template t is x(y) {}

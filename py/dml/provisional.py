@@ -207,6 +207,18 @@ class explicit_object_extensions(ProvisionalFeature):
     short = "Require `in` syntax for additional declarations of an object"
     stable = False
 
+@feature
+class abstract_template_instantiation(ProvisionalFeature):
+    '''<a id="abstract_template_instantiation"/>
+
+    This feature allows `abstract(t)` in place of a template name `t` in
+    `is` declarations, e.g. `is abstract(t);` or
+    `register r is (abstract(t), u);`. The feature is under development
+    and `abstract(t)` is not yet supported.
+    '''
+    short = "Allow is abstract(t) syntax"
+    stable = False
+
 def parse_provisional(
         provs: list[("Site", str)]) -> dict[ProvisionalFeature, "Site"]:
     ret = {}
