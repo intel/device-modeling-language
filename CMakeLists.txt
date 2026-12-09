@@ -42,7 +42,7 @@ foreach(version 12 14)
   add_custom_command(
     OUTPUT ${parsetab} ${parser_debug}
     BYPRODUCTS ${generated_parsetab}
-    COMMAND ${SIMICS_PYTHON_EXECUTABLE}
+    COMMAND mini-python
       ${CMAKE_CURRENT_SOURCE_DIR}/generate_parsetabs.py
       ${dmlc_python_dir} ${version} dml${version}_parsetab ${parser_debug}
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
@@ -84,7 +84,7 @@ if(DEFINED SIMICS_BUILD_DEPS_ROOT)
         OUTPUT ${parsetab}
         BYPRODUCTS ${generated_parsetab} ${parser_debug}
         COMMAND ${CMAKE_COMMAND} -E env MINIPYTHONPATH=${ply34_dir}
-          ${SIMICS_PYTHON_EXECUTABLE}
+          $<TARGET_FILE:mini-python>
           ${CMAKE_CURRENT_SOURCE_DIR}/generate_parsetabs.py
           ${dmlc_python_dir} ${version} dml${version}_parsetab_ply34
           ${parser_debug}
@@ -100,7 +100,7 @@ endif()
 
 add_custom_command(
   OUTPUT ${dmlc_env}
-  COMMAND ${SIMICS_PYTHON_EXECUTABLE}
+  COMMAND mini-python
     ${CMAKE_CURRENT_SOURCE_DIR}/generate_env.py ${dmlc_env}
   DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/generate_env.py
   VERBATIM)
@@ -109,7 +109,7 @@ list(APPEND dmlc_generated_python_outputs ${dmlc_env})
 set(dmlc_header ${dmlc_library_dir}/include/simics/dmllib.h)
 add_custom_command(
   OUTPUT ${dmlc_header}
-  COMMAND ${SIMICS_PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/copy_h.py
+  COMMAND mini-python ${CMAKE_CURRENT_SOURCE_DIR}/copy_h.py
     ${CMAKE_CURRENT_SOURCE_DIR}/include/simics/dmllib.h ${dmlc_header}
   DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/copy_h.py
     ${CMAKE_CURRENT_SOURCE_DIR}/include/simics/dmllib.h
@@ -180,7 +180,7 @@ foreach(version 1.2 1.4)
   set(output_dir ${dmlc_library_dir}/${version})
   add_custom_command(
     OUTPUT ${marker}
-    COMMAND ${SIMICS_PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/dmlast.py
+    COMMAND mini-python ${CMAKE_CURRENT_SOURCE_DIR}/dmlast.py
       ${dmlc_python_dir} ${output_dir} ${output_dir} ${marker}
     DEPFILE ${marker}
     DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/dmlast.py dmlc-files
@@ -200,7 +200,7 @@ foreach(api_version IN LISTS dmlc_api_versions)
     endif()
     add_custom_command(
       OUTPUT ${marker}
-      COMMAND ${SIMICS_PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/dmlast.py
+      COMMAND mini-python ${CMAKE_CURRENT_SOURCE_DIR}/dmlast.py
         ${dmlc_python_dir} ${api_output_dir} ${api_source_dir} ${marker}
       DEPFILE ${marker}
       DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/dmlast.py dmlc-files
@@ -230,7 +230,7 @@ foreach(test_source IN LISTS dmlc_test_sources)
     COMMAND ${CMAKE_COMMAND} -E env
     "SIMICS_BASE=${SIMICS_BASE_DIR}"
     "CC=${CMAKE_C_COMPILER}"
-    ${SIMICS_PYTHON_EXECUTABLE}
+    $<TARGET_FILE:mini-python>
     ${CMAKE_CURRENT_SOURCE_DIR}/run_unit_tests.py
     ${dmlc_host_dir} ${test_source}
     COMMAND ${CMAKE_COMMAND} -E touch ${test_stamp}

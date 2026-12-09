@@ -11,7 +11,7 @@ set(generated_files)
 set(grammar ${CMAKE_CURRENT_BINARY_DIR}/grammar.md)
 add_custom_command(
   OUTPUT ${grammar}
-  COMMAND ${SIMICS_PYTHON_EXECUTABLE}
+  COMMAND mini-python
     ${dmlc_doc_tools_dir}/grammar_to_md.py ${dmlc_python_dir}
     ${dmlc_python_dir}/dml14_parser.out ${grammar}
   DEPENDS dmlc-files ${dmlc_doc_tools_dir}/grammar_to_md.py
@@ -22,7 +22,7 @@ list(APPEND generated_files ${grammar})
 set(messages ${CMAKE_CURRENT_BINARY_DIR}/messages.md)
 add_custom_command(
   OUTPUT ${messages}
-  COMMAND ${SIMICS_PYTHON_EXECUTABLE}
+  COMMAND mini-python
     ${dmlc_doc_tools_dir}/messages_to_md.py ${dmlc_python_dir}
     1.4 ${messages}
   DEPENDS dmlc-files ${dmlc_doc_tools_dir}/messages_to_md.py
@@ -36,14 +36,14 @@ foreach(kind deprecations provisional)
   if(kind STREQUAL "provisional")
     add_custom_command(
       OUTPUT ${output}
-      COMMAND ${SIMICS_PYTHON_EXECUTABLE} ${script} ${dmlc_python_dir}
+      COMMAND mini-python ${script} ${dmlc_python_dir}
         ${header} ${output} 1.4
       DEPENDS dmlc-files ${script} ${header}
       VERBATIM)
   else()
     add_custom_command(
       OUTPUT ${output}
-      COMMAND ${SIMICS_PYTHON_EXECUTABLE} ${script} ${dmlc_python_dir}
+      COMMAND mini-python ${script} ${dmlc_python_dir}
         ${header} ${output}
       DEPENDS dmlc-files ${script} ${header}
       VERBATIM)
@@ -54,7 +54,7 @@ endforeach()
 set(porting ${CMAKE_CURRENT_BINARY_DIR}/changes-auto.md)
 add_custom_command(
   OUTPUT ${porting}
-  COMMAND ${SIMICS_PYTHON_EXECUTABLE}
+  COMMAND mini-python
     ${dmlc_doc_tools_dir}/porting_to_md.py ${dmlc_python_dir} ${porting}
   DEPENDS dmlc-files ${dmlc_doc_tools_dir}/porting_to_md.py
   VERBATIM)
@@ -65,7 +65,7 @@ foreach(kind dml-builtins utility)
   set(output ${CMAKE_CURRENT_BINARY_DIR}/${kind}.md)
   add_custom_command(
     OUTPUT ${output}
-    COMMAND ${SIMICS_PYTHON_EXECUTABLE}
+    COMMAND mini-python
       ${CMAKE_CURRENT_SOURCE_DIR}/../../dmlcomments_to_md.py
       ${source} ${output}
     DEPENDS ${source} ${CMAKE_CURRENT_SOURCE_DIR}/../../dmlcomments_to_md.py
@@ -76,7 +76,7 @@ endforeach()
 set(link_validation_stamp ${CMAKE_CURRENT_BINARY_DIR}/links-validated)
 add_custom_command(
   OUTPUT ${link_validation_stamp}
-  COMMAND ${SIMICS_PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/../../validate_md_links.py
+  COMMAND mini-python ${CMAKE_CURRENT_SOURCE_DIR}/../../validate_md_links.py
     ${CMAKE_CURRENT_SOURCE_DIR}/toc.json ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_BINARY_DIR}
   COMMAND ${CMAKE_COMMAND} -E touch ${link_validation_stamp}
