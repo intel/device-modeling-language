@@ -213,8 +213,17 @@ class abstract_template_instantiation(ProvisionalFeature):
 
     This feature allows `abstract(t)` in place of a template name `t` in
     `is` declarations, e.g. `is abstract(t);` or
-    `register r is (abstract(t), u);`. The feature is under development
-    and `abstract(t)` is not yet supported.
+    `register r is (abstract(t), u);`.
+
+    `is abstract(t)` has the same effect as `is t`, but also asserts that
+    `t` is instantiated by other means: DMLC signals an error unless the
+    object also has a plain `is t` declaration, either directly or in a
+    template that the object instantiates.
+
+    This is useful for overriding a template's methods in a declaration
+    that relies on the template being instantiated elsewhere, e.g. by
+    generated code: if the other instantiation disappears, the override
+    gives an error instead of silently instantiating the template itself.
     '''
     short = "Allow is abstract(t) syntax"
     stable = False

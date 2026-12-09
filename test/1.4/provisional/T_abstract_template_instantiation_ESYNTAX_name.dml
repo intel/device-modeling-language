@@ -12,11 +12,11 @@ template x {}
 template y {}
 
 /// ERROR ESYNTAX
-is foo(x);
+is (foo(x), x);
 
 bank b {
     /// ERROR ESYNTAX
-    register r size 4 @ 0 is (y, bar(x));
+    register r size 4 @ 0 is (y, bar(x), x);
 }
 
 /// ERROR ESYNTAX

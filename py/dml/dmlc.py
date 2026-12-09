@@ -85,7 +85,7 @@ def process(devname, global_defs, top_tpl, extra_params):
                 for name in extra_params] + [
                 ast.param(param_site, name, None, False, extra_params[name])
                 for name in extra_params]
-            + [ast.is_(top_site, [(top_site, top_tpl)])]))
+            + [ast.is_(top_site, [(top_site, top_tpl, False)])]))
         top_tpl = param_tpl
 
     # Evaluate globals

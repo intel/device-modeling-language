@@ -10,11 +10,11 @@ template x {}
 template y {}
 
 /// ERROR ESYNTAX
-is abstract(x);
+is (abstract(x), x);
 
 bank b {
     /// ERROR ESYNTAX
-    register r size 4 @ 0 is (y, abstract(x));
+    register r size 4 @ 0 is (y, abstract(x), x);
 }
 
 /// ERROR ESYNTAX

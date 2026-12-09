@@ -1441,7 +1441,7 @@ def istemplate_item_list(t):
 @prod
 def istemplate_item(t):
     'istemplate_item : objident'
-    t[0] = (site(t), t[1])
+    t[0] = (site(t), t[1], False)
 
 @prod_dml14
 def in_each_template_list_one(t):
@@ -1467,15 +1467,13 @@ def objident_list(t):
 def istemplate_item_abstract(t):
     'istemplate_item : ID LPAREN objident RPAREN'
     if t[1] != 'abstract':
-        report(ESYNTAX(site(t, 2), '(', None))
+        report(ESYNTAX(site(t, 1), t[1], None))
     elif not site(t).provisional_enabled(
             provisional.abstract_template_instantiation):
         report(ESYNTAX(site(t), 'abstract',
                        'abstract(...) requires provisional'
                        ' abstract_template_instantiation'))
-    else:
-        report(ESYNTAX(site(t), 'abstract', 'abstract(...) not implemented'))
-    t[0] = (site(t, 3), t[3])
+    t[0] = (site(t, 3), t[3], True)
 
 # The shorthand size of a register
 @prod

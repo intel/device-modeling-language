@@ -69,7 +69,8 @@ class ObjectSpec(object):
         self.site = site
         # Rank object
         self.rank = rank
-        # list of (site, Template), for instantiated templates
+        # list of (site, Template, abstract), for instantiated templates;
+        # abstract is True for 'is abstract(...)'
         self.templates = templates
         # list of ast.param
         self.params = params
@@ -91,7 +92,7 @@ class ObjectSpec(object):
         # A full repr is way too verbose; instead print a shorter form that
         # usually can uniquely identify a spec
         return 'ObjectSpec(%r, [%s], [%s])' % (
-            self.rank, ','.join(t.name for (_, t) in self.templates),
+            self.rank, ','.join(t.name for (_, t, _) in self.templates),
             ','.join(param.args[0] for param in self.params))
 
     def defined_symbols(self):
@@ -99,7 +100,7 @@ class ObjectSpec(object):
         unconditionally, in this block. The dictionary maps symbol to a pair
         (kind, site)'''
         symbols = {}
-        for (_, t) in self.templates:
+        for (_, t, _) in self.templates:
             for (sym, val) in list(t.spec.defined_symbols().items()):
                 symbols[sym] = val
         for p in self.params:
@@ -146,7 +147,7 @@ class Template(object):
             return Set((self.trait, *self.trait.ancestors))
         else:
             return Set().union(
-                *[sup.traits() for (_, sup) in self.spec.templates])
+                *[sup.traits() for (_, sup, _) in self.spec.templates])
 
     @functools.cache
     def get_potential_method_impl_details(self, method_name: str) -> tuple[
@@ -192,7 +193,7 @@ class Template(object):
                         self_is_candidate = True
         rank_to_candidate = {}
 
-        for (_, tmpl) in self.spec.templates:
+        for (_, tmpl, _) in self.spec.templates:
             (provides_impl,
              sub_next_candidates) = tmpl.get_potential_method_impl_details(
                  method_name)
@@ -265,7 +266,7 @@ def object_spec_from_asts(site, stmts, templates, inferior, in_each_structure,
     def obj_from_asts(site, stmts):
         # list of parameter statement ASTs
         params = []
-        # list of pairs (site, Template)
+        # list of triples (site, Template, abstract)
         is_stmts = []
         rest = []
         for stmt in stmts:
@@ -278,12 +279,12 @@ def object_spec_from_asts(site, stmts, templates, inferior, in_each_structure,
                                         'silent_unimplemented': 'silent_unimpl',
                                         '_read_unimplemented': 'read_unimpl',
                                         '_write_unimplemented': 'write_unimpl',}
-                    for (issite, name) in template_refs:
+                    for (issite, name, _) in template_refs:
                         if name in template_renames:
                             report(PRENAME_TEMPLATE(issite, name,
                                                     template_renames[name]))
-                is_stmts.extend([(issite, templates[name])
-                                 for (issite, name) in template_refs])
+                is_stmts.extend((issite, templates[name], abstract)
+                                for (issite, name, abstract) in template_refs)
             else:
                 rest.append(stmt)
         blocks = []
@@ -299,7 +300,7 @@ def object_spec_from_asts(site, stmts, templates, inferior, in_each_structure,
                  sub_stmts) = decl_ast.args
                 spec = obj_from_asts(
                     decl_ast.site, sub_stmts + [ast.is_(
-                        decl_ast.site, [(decl_ast.site, objtype)])])
+                        decl_ast.site, [(decl_ast.site, objtype, False)])])
                 block.append((objtype, name, indices, is_extension, spec))
             blocks.append((preconds, shallow, block, in_each))
         return ObjectSpec(site, rank, is_stmts, params, blocks)
@@ -333,7 +334,7 @@ def rank_structure(asts):
             queue.extend((stmt, conditional) for stmt in stmts)
         elif spec.kind == 'is':
             (template_refs,) = spec.args
-            for (_, name) in template_refs:
+            for (_, name, _) in template_refs:
                 inferior[name] = spec
                 if not conditional:
                     unconditional.add(name)
@@ -422,7 +423,7 @@ def process_templates(template_decls):
             trait = dml.traits.process_trait(
                 spec.site, name, trait_stmts,
                 Set().union(
-                    *[tpl.traits() for (_, tpl) in spec.templates]),
+                    *[tpl.traits() for (_, tpl, _) in spec.templates]),
                 spec.defined_symbols())
             traits[name] = trait
         templates[name] = Template(name, trait, spec)

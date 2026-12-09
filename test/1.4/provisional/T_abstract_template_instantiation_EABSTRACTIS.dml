@@ -1,0 +1,36 @@
+/*
+  © 2026 Intel Corporation
+  SPDX-License-Identifier: MPL-2.0
+*/
+dml 1.4;
+
+provisional abstract_template_instantiation;
+
+device test;
+
+template x {}
+template y {}
+template w is x {}
+
+// Two abstract instantiations do not justify each other
+/// ERROR EABSTRACTIS
+template tweak_a is abstract(x) {}
+/// ERROR EABSTRACTIS
+template tweak_b is abstract(x) {}
+
+bank b {
+    /// ERROR EABSTRACTIS
+    register r size 4 @ 0 is abstract(x);
+    register s size 4 @ 4 is (tweak_a, tweak_b);
+    /// ERROR EABSTRACTIS
+    register t size 4 @ 8 is abstract(w) {
+        // no error: satisfied by 'w is x', even though w itself is not
+        is abstract(x);
+    }
+    register u size 4 @ 12 is (y, x);
+    register v size 4 @ 16 is y;
+    in each y {
+        /// ERROR EABSTRACTIS
+        is abstract(x);
+    }
+}

@@ -141,12 +141,13 @@ def scan_statements(filename, site, stmts):
     footers = []
     imports = []
     global_defs = []
-    spec_asts = [ast.is_(site, [(site, 'device')])]
+    spec_asts = [ast.is_(site, [(site, 'device', False)])]
     for s in stmts:
         if s.kind == 'import':
             [i_filename] = s.args
             imports.append((i_filename, s.site))
-            spec_asts.append(ast.is_(s.site, [(s.site, '@' + i_filename)]))
+            spec_asts.append(
+                ast.is_(s.site, [(s.site, '@' + i_filename, False)]))
         elif s.kind == 'header':
             [text, impl] = s.args
             headers.append(ctree.mkCText(s.site, text, impl))
@@ -441,7 +442,8 @@ def parse_main_file(inputfilename, explicit_import_path):
                         importsite, '@' + importfile,
                         [ast.is_(
                             importsite,
-                            [(importsite, '@' + imported[normalized][0])])]))
+                            [(importsite, '@' + imported[normalized][0],
+                              False)])]))
                     imported[normalized].append(importfile)
                 continue
 

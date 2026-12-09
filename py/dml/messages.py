@@ -1099,6 +1099,17 @@ class ENTMPL(DMLError):
             raise ICE(site, 'missing template for ' + name[1:])
         DMLError.__init__(self, site, name)
 
+class EABSTRACTIS(DMLError):
+    """
+    A template instantiated with `is abstract(t)` must also be instantiated
+    with a plain `is t`, either directly by the object or by a template that
+    the object instantiates. See the provisional feature
+    [`abstract_template_instantiation`](provisional-auto.html#abstract_template_instantiation).
+    """
+    version = "1.4"
+    fmt = ("abstract instantiation of template '%s' requires"
+           " a non-abstract instantiation elsewhere")
+
 class EISINTPL(DMLError):
     """
     A `template` block inside a `trait` block may not
