@@ -1147,7 +1147,7 @@ def object_statement_or_typedparam(t):
 
 @prod_dml14
 def in_each(t):
-    'in_each : IN EACH istemplate_list LBRACE object_statements RBRACE'
+    'in_each : IN EACH in_each_template_list LBRACE object_statements RBRACE'
     stray_is_check(t[5])
     t[0] = ast.in_each(site(t), [tpl for (_, tpl) in t[3]], t[5])
 
@@ -1420,13 +1420,60 @@ def istemplate(t):
 
 @prod
 def istemplate_list_one(t):
-    'istemplate_list : objident'
-    t[0] = [(site(t), t[1])]
+    'istemplate_list : istemplate_item'
+    t[0] = [t[1]]
 
 @prod
 def istemplate_list_multi(t):
-    'istemplate_list : LPAREN objident_list RPAREN'
+    'istemplate_list : LPAREN istemplate_item_list RPAREN'
     t[0] = t[2]
+
+@prod
+def istemplate_item_list_one(t):
+    'istemplate_item_list : istemplate_item'
+    t[0] = [t[1]]
+
+@prod
+def istemplate_item_list(t):
+    'istemplate_item_list : istemplate_item_list COMMA istemplate_item'
+    t[0] = t[1] + [t[3]]
+
+@prod
+def istemplate_item(t):
+    'istemplate_item : objident'
+    t[0] = (site(t), t[1], False)
+
+@prod_dml14
+def in_each_template_list_one(t):
+    'in_each_template_list : objident'
+    t[0] = [(site(t), t[1])]
+
+@prod_dml14
+def in_each_template_list_multi(t):
+    'in_each_template_list : LPAREN objident_list RPAREN'
+    t[0] = t[2]
+
+@prod_dml14
+def objident_list_one(t):
+    'objident_list : objident'
+    t[0] = [(site(t), t[1])]
+
+@prod_dml14
+def objident_list(t):
+    'objident_list : objident_list COMMA objident'
+    t[0] = t[1] + [(site(t, 3), t[3])]
+
+@prod_dml14
+def istemplate_item_abstract(t):
+    'istemplate_item : ID LPAREN objident RPAREN'
+    if t[1] != 'abstract':
+        report(ESYNTAX(site(t, 1), t[1], None))
+    elif not site(t).provisional_enabled(
+            provisional.abstract_template_instantiation):
+        report(ESYNTAX(site(t), 'abstract',
+                       'abstract(...) requires provisional'
+                       ' abstract_template_instantiation'))
+    t[0] = (site(t, 3), t[3], True)
 
 # The shorthand size of a register
 @prod
@@ -2925,16 +2972,6 @@ def hook_decl(t):
 def object_hook(t):
     '''object : hook_decl'''
     t[0] = t[1]
-
-@prod
-def objident_list_one(t):
-    'objident_list : objident'
-    t[0] = [(site(t), t[1])]
-
-@prod
-def objident_list(t):
-    'objident_list : objident_list COMMA objident'
-    t[0] = t[1] + [(site(t, 3), t[3])]
 
 # Object/parameter names may use some additional keywords for now...
 @prod_dml12

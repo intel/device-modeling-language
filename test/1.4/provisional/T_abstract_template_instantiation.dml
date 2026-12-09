@@ -1,0 +1,47 @@
+/*
+  © 2026 Intel Corporation
+  SPDX-License-Identifier: MPL-2.0
+*/
+dml 1.4;
+
+provisional abstract_template_instantiation;
+
+device test;
+
+template x {
+    shared method sm() -> (int) { return 2; }
+    param p default 5;
+}
+
+template y is x {
+}
+
+// Plays the role of generated code
+bank b {
+    register r size 4 @ 0 is x;
+    register s size 4 @ 4 is y;
+}
+
+template tweak is abstract(x) {
+    // EAMBINH unless abstract(x) gives rank over x
+    param p default 6;
+}
+
+bank b {
+    register s is tweak;
+}
+
+// The file's own rank is superior to x; an 'in each' block has a separate rank
+in each bank {
+    register r is abstract(x) {
+        // EAMBINH unless abstract(x) gives rank over x
+        param p default 7;
+    }
+}
+
+method init() {
+    // verify that `is abstract(x)` has the normal
+    // effects of `is x`
+    assert cast(b.s, tweak).sm() == 2;
+    assert b.r.p == 7 && b.s.p == 6;
+}

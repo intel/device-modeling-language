@@ -1,0 +1,16 @@
+/*
+  © 2026 Intel Corporation
+  SPDX-License-Identifier: MPL-2.0
+*/
+dml 1.4;
+
+provisional abstract_template_instantiation;
+
+device test;
+
+template x {}
+
+bank b {
+    /// ERROR ESYNTAX
+    in each abstract(x) {}
+}

@@ -465,8 +465,8 @@ def wrap_sites(site_constructor, spec, issite, *rest):
     '''Instantiate a template, or the body of an 'in each', or whatever
     site_constructor represents, by traversing it and replacing sites, and
     return corresponding arguments for the construction of an ObjectSpec'''
-    templates = [(site_constructor(site, issite, *rest), t)
-                 for (site, t) in spec.templates]
+    templates = [(site_constructor(site, issite, *rest), t, abstract)
+                 for (site, t, abstract) in spec.templates]
     params = [ast.param(site_constructor(site, issite, *rest),
                         name, typeinfo, is_default, value)
               for (_, site, name, typeinfo, is_default, value)
@@ -534,7 +534,7 @@ def add_templates(obj_specs, each_stmts):
 
     i = 0
     while i < len(queue):
-        (site, tpl) = queue[i]
+        (site, tpl, _) = queue[i]
         i += 1
         if (tpl.name in dml.globals.missing_templates
             and (
@@ -578,10 +578,24 @@ def add_templates(obj_specs, each_stmts):
         obj_specs.append(obj_spec)
         queue.extend(obj_spec.templates)
 
+    check_abstract_templates(obj_specs)
+
     if logging.show_porting:
         PWUNUSED.used_templates.update(used_templates)
 
     return (obj_specs, used_templates)
+
+def check_abstract_templates(obj_specs):
+    '''Report each 'is abstract(t)' where no spec of the object has a
+    non-abstract 'is t'. Since all abstract instantiations are checked, and
+    template instantiation is acyclic, this guarantees that every template is
+    reachable through non-abstract instantiations.'''
+    concrete = {tpl for spec in obj_specs
+                for (_, tpl, abstract) in spec.templates if not abstract}
+    for spec in obj_specs:
+        for (site, tpl, abstract) in spec.templates:
+            if abstract and tpl not in concrete:
+                report(EABSTRACTIS(site, tpl.name))
 
 def merge_parameters_dml12(params, obj_specs):
     defs = [(rank, param) for (rank, param) in params
@@ -1744,7 +1758,7 @@ def mkobj2(obj, obj_specs, params, each_stmts):
 
     obj_traits = []
     for obj_spec in obj_specs:
-        for (issite, tpl) in obj_spec.templates:
+        for (issite, tpl, _) in obj_spec.templates:
             if tpl.trait:
                 obj_traits.append((issite, tpl.trait))
 
@@ -1957,7 +1971,8 @@ def mkobj2(obj, obj_specs, params, each_stmts):
                     # matter since it's not applied to any parameters
                     # or methods
                     Rank(set(), RankDesc('verbatim', '<implicit field>')),
-                    [(obj.site, dml.globals.templates['field'])], [], [])],
+                    [(obj.site, dml.globals.templates['field'], False)],
+                    [], [])],
                 obj, each_stmts_for_children))
 
     for name in sorted(sessions):
