@@ -2357,7 +2357,10 @@ def method_tinit_arg(trait, parent, name, scrambled_name):
             assert name in tinit_args(trait)
             # This parent's default implementation does the
             # right thing, unless overridden
-            return "%s == NULL ? NULL : %s" % (scrambled_name, thunk)
+            # Parenthesis are needed because Coverity is dumb and would
+            # otherwise think that, since 'thunk' is not 'scrambled_name',
+            # OBVIOUSLY we actually meant to write '... == (NULL ? NULL : ...)'
+            return "(%s == NULL) ? NULL : %s" % (scrambled_name, thunk)
         else:
             return thunk
 
