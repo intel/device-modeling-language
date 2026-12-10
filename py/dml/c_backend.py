@@ -2265,9 +2265,9 @@ def method_tinit_arg(trait, parent, name, scrambled_name):
             # Parent's method is always overridden, either by
             # this trait or by a subtrait
             if override.overridable:
-                return '%s == NULL ? %s : %s' % (scrambled_name,
-                                                 override.cname(),
-                                                 scrambled_name)
+                return '%s ? %s : %s' % (scrambled_name,
+                                         scrambled_name,
+                                         override.cname())
             else:
                 return override.cname()
         elif not impl_traits:
@@ -2326,9 +2326,9 @@ def method_tinit_arg(trait, parent, name, scrambled_name):
                 # in this case, 'name' is not a parameter of this
                 # trait's tinit function
                 return thunk
-            return "%s == NULL ? %s : %s" % (scrambled_name,
-                                             thunk,
-                                             scrambled_name)
+            return "%s ? %s : %s" % (scrambled_name,
+                                     scrambled_name,
+                                     thunk)
     else:
         # not on canonical path; need to create an adjustor thunk
         # that trampolines to the implementation on the canonical path
@@ -2357,7 +2357,7 @@ def method_tinit_arg(trait, parent, name, scrambled_name):
             assert name in tinit_args(trait)
             # This parent's default implementation does the
             # right thing, unless overridden
-            return "%s == NULL ? NULL : %s" % (scrambled_name, thunk)
+            return "%s ? %s : NULL" % (scrambled_name, thunk)
         else:
             return thunk
 
