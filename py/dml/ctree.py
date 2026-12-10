@@ -1227,7 +1227,7 @@ class IfExpr(Expression):
         cond = self.cond.read()
         texpr = self.texpr.read()
         fexpr = self.fexpr.read()
-        if self.cond.priority <= self.priority:
+        if self.cond.priority <= self.priority or dml.globals.coverity:
             cond = '(' + cond + ')'
         if self.texpr.priority <= self.priority:
             texpr = '(' + texpr + ')'
