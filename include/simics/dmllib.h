@@ -1633,7 +1633,9 @@ _DML_send_hook(conf_object_t *dev,
     } else {
         // There is an unfinished send_now in progress that started *after*
         // this one! This is only possible with thread suspension shenanigans
-        // like SIM_transaction_wait in play.
+        // like SIM_transaction_wait in play. That send_now is first in the
+        // stack, so this one is no longer referenced from it.
+        ASSERT(*detached_queue_stack != &detached_queue_ref);
         detached_queue_ref.prev->next = detached_queue_ref.next;
     }
     // The length of the detached queue _after it has been processed_
