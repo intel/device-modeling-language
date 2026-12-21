@@ -185,6 +185,7 @@ def coverity_marker(event, classification=None, site=None):
 def coverity_markers(markers, site=None):
     site_with_loc = site is not None and not isinstance(site, SimpleSite)
     if dml.globals.coverity and site_with_loc:
+        assert site is not None
         custom_markers = []
         filename = site.filename()
         tgt_lineno = site.lineno
